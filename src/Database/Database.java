@@ -1,0 +1,154 @@
+package Database;
+
+import Model.User;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import java.sql.*;
+import java.util.ArrayList;
+
+public class Database {
+
+    private static final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    private static Connection connection;
+
+    public Database() {
+        try {
+            connection = DatabaseConnection.getConnection();
+            initialize();
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not initialize database", e);
+        }
+    }
+
+    public static void initialize() {
+        String createUser = """
+                CREATE TABLE IF NOT EXISTS users (
+                    user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT UNIQUE NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    role TEXT NOT NULL CHECK(role IN ('ADMIN','CUSTOMER'))
+                )
+                """;
+
+        String createCustomer = """
+                CREATE TABLE IF NOT EXISTS customers (
+                    customer_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER UNIQUE NOT NULL REFERENCES users(user_id),
+                    name TEXT NOT NULL,
+                    email TEXT NOT NULL
+                )
+                """;
+
+        try {
+            Statement statement = connection.createStatement();
+            statement.execute(createUser);
+            statement.execute(createCustomer);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        /*
+        try {
+            insertDemoUser("admin", "Admin123!", "ADMIN", null, null);
+            insertDemoUser("john","Customer123!", "CUSTOMER", "John Smith", "john@email.com");
+            insertDemoUser("sarah", "Customer123!", "CUSTOMER", "Sarah Jones", "sarah@email.com");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+         */
+    }
+
+    private static void insertDemoUser(String username, String password, String role, String name, String email) throws SQLException {
+        String sql = """
+                INSERT INTO users(username, password_hash, role)
+                VALUES (?, ?, ?)
+                """;
+        try {
+            PreparedStatement user = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            user.setString(1, username);
+            user.setString(2, encoder.encode(password));
+            user.setString(3, role);
+            user.executeUpdate();
+
+            if (name != null) {
+                ResultSet keys = user.getGeneratedKeys();
+
+                if (keys.next()) {
+                    int userId = keys.getInt(1);
+
+                    String customerSQL = """
+                            INSERT INTO customers(user_id, name, email)
+                            VALUES (?, ?, ?)
+                            """;
+
+                    PreparedStatement customer = connection.prepareStatement(customerSQL);
+                    customer.setInt(1, userId);
+                    customer.setString(2, name);
+                    customer.setString(3, email);
+                    customer.executeUpdate();
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static User authenticate(String username, String password) {
+        User user = findUser(username);
+
+        //TODO
+        // verify the entered password against the stored BCrypt hash
+        // If valid, return the User
+        // Otherwise, return null
+
+    }
+
+    private static User findUser(String username) {
+        String sql = """
+                SELECT user_id, username, password_hash, role
+                FROM users
+                WHERE username = ?
+                """;
+
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            preparedStatement.setString(1, username);
+
+            ResultSet resultSet = preparedStatement.executeQuery();
+            if (resultSet.next()) {
+                return new User(
+                        resultSet.getInt("user_id"),
+                        resultSet.getString("username"),
+                        resultSet.getString("password_hash"),
+                        resultSet.getString("role")
+                );
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not look up user", e);
+        }
+
+        return null;
+    }
+
+    public static ArrayList<String> getCustomers(User user) {
+
+        if (user == null) {
+            throw new SecurityException("Login required.");
+        }
+
+        ArrayList<String> customers = new ArrayList<>();
+
+        String sql;
+
+        //TODO:
+        // write the SELECT SQL based on the users role and the enum
+        // use prepared statements when necessary
+
+
+        // TODO:
+        //  Execute the appropriate query using PreparedStatement
+        //  Add the returned customer information to the ArrayList
+
+    }
+}
