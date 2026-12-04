@@ -1,5 +1,6 @@
 package Controller;
 
+import Database.Database;
 import Model.User;
 import View.DashboardPanel;
 import View.LoginPanel;
@@ -26,7 +27,7 @@ public class DashboardController {
         // TODO:
         //  Retrieve customer information from Database
         //  and send it to be what is displayed
-
+        view.displayCustomers(Database.getCustomers(this.user));
     }
 
     private class LogoutButtonListener implements ActionListener {

@@ -1,6 +1,7 @@
 package Database;
 
 import Model.User;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.sql.*;
@@ -100,7 +101,13 @@ public class Database {
         // verify the entered password against the stored BCrypt hash
         // If valid, return the User
         // Otherwise, return null
-
+        if (BCrypt.checkpw(password, user.getPasswordHash())) {
+            System.out.println("It matches");
+            return user;
+        } else {
+            System.out.println("It does not match");
+            return null;
+        }
     }
 
     private static User findUser(String username) {
@@ -144,11 +151,33 @@ public class Database {
         //TODO:
         // write the SELECT SQL based on the users role and the enum
         // use prepared statements when necessary
-
-
         // TODO:
         //  Execute the appropriate query using PreparedStatement
         //  Add the returned customer information to the ArrayList
 
+        if (user.getRole() == User.Role.ADMIN) {
+            sql = "SELECT name, email FROM customers";
+        } else {
+            sql = "SELECT name, email FROM customers WHERE user_id = ?";
+        }
+
+        try {
+            PreparedStatement ps = connection.prepareStatement(sql);
+            if (user.getRole() == User.Role.CUSTOMER) {
+                ps.setInt(1, user.getUserId());
+            }
+            try {
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    customers.add(rs.getString("name") + " | " +
+                            rs.getString("email"));
+                }
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        } catch (SQLException e) {
+            System.out.println("Unable to retrieve customer data");
+        }
+        return customers;
     }
 }

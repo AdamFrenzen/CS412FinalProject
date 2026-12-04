@@ -1,5 +1,7 @@
 package Controller;
 
+import Database.Database;
+import Database.DatabaseConnection;
 import Model.User;
 import View.DashboardPanel;
 import View.LoginPanel;
@@ -26,7 +28,8 @@ public class LoginController {
             //TODO:
             // create a user by authenticating through the database
             // pass the user to the dashboard
-
+            User user = Database.authenticate(username, password);
+            showDashboard(user);
         }
     }
 
