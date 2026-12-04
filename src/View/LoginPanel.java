@@ -9,11 +9,13 @@ public class LoginPanel extends JFrame {
     private JPasswordField passwordField;
     private JPanel jPanel;
     private JButton loginButton;
+    private JButton signupButton;
 
     public LoginPanel() {
         jPanel = new JPanel(new GridLayout(0, 2, 8, 8));
         jPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         loginButton = new JButton("Login");
+        signupButton = new JButton("Sign Up");
         usernameField = new JTextField(15);
         passwordField = new JPasswordField(15);
 
@@ -26,6 +28,7 @@ public class LoginPanel extends JFrame {
         jPanel.add(new JLabel("Password:"));
         jPanel.add(passwordField);
         jPanel.add(loginButton);
+        jPanel.add(signupButton);
 
         add(jPanel);
 
@@ -43,5 +46,9 @@ public class LoginPanel extends JFrame {
 
     public void addActionListenerLogin(ActionListener listener){
         loginButton.addActionListener(listener);
+    }
+
+    public void addActionListenerSignup(ActionListener listener){
+        signupButton.addActionListener(listener);
     }
 }

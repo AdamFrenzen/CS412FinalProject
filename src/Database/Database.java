@@ -59,6 +59,15 @@ public class Database {
          */
     }
 
+    public static User addUser(String username, String password) {
+        try {
+            insertDemoUser(username, password, User.Role.CUSTOMER.toString(), username, username);
+            return findUser(username);
+        } catch (SQLException err) {
+            throw new RuntimeException(err);
+        }
+    }
+
     private static void insertDemoUser(String username, String password, String role, String name, String email) throws SQLException {
         String sql = """
                 INSERT INTO users(username, password_hash, role)
@@ -86,6 +95,7 @@ public class Database {
                     customer.setInt(1, userId);
                     customer.setString(2, name);
                     customer.setString(3, email);
+
                     customer.executeUpdate();
                 }
             }

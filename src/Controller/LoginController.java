@@ -8,6 +8,7 @@ import View.LoginPanel;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLException;
 
 public class LoginController {
 
@@ -17,6 +18,7 @@ public class LoginController {
         this.view = view;
 
         view.addActionListenerLogin(new LoginButtonListener());
+        view.addActionListenerSignup(new SignupButtonListener());
     }
 
     private class LoginButtonListener implements ActionListener {
@@ -26,6 +28,17 @@ public class LoginController {
             String password = view.getPassword();
 
             User user = Database.authenticate(username, password);
+            showDashboard(user);
+        }
+    }
+
+    private class SignupButtonListener implements ActionListener {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            String username = view.getUsername();
+            String password = view.getPassword();
+
+            User user = Database.addUser(username, password);
             showDashboard(user);
         }
     }
