@@ -24,9 +24,6 @@ public class DashboardController {
     }
 
     private void loadCustomers() {
-        // TODO:
-        //  Retrieve customer information from Database
-        //  and send it to be what is displayed
         view.displayCustomers(Database.getCustomers(this.user));
     }
 

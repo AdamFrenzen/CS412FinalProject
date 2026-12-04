@@ -97,10 +97,6 @@ public class Database {
     public static User authenticate(String username, String password) {
         User user = findUser(username);
 
-        //TODO
-        // verify the entered password against the stored BCrypt hash
-        // If valid, return the User
-        // Otherwise, return null
         if (BCrypt.checkpw(password, user.getPasswordHash())) {
             System.out.println("It matches");
             return user;
@@ -147,13 +143,6 @@ public class Database {
         ArrayList<String> customers = new ArrayList<>();
 
         String sql;
-
-        //TODO:
-        // write the SELECT SQL based on the users role and the enum
-        // use prepared statements when necessary
-        // TODO:
-        //  Execute the appropriate query using PreparedStatement
-        //  Add the returned customer information to the ArrayList
 
         if (user.getRole() == User.Role.ADMIN) {
             sql = "SELECT name, email FROM customers";

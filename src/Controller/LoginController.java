@@ -25,9 +25,6 @@ public class LoginController {
             String username = view.getUsername();
             String password = view.getPassword();
 
-            //TODO:
-            // create a user by authenticating through the database
-            // pass the user to the dashboard
             User user = Database.authenticate(username, password);
             showDashboard(user);
         }
