@@ -40,7 +40,9 @@ class UserDatabaseTest {
     }
 
     @Test
-    void unknownUsernameIsRejected() {
+    void unknownUsernameIsRejected() throws InvalidOperationException {
+        users.addUser("john", "secret", "John Smith", "john@example.edu");
+
         assertTrue(users.authenticate("nobody", "secret").isEmpty());
     }
 
