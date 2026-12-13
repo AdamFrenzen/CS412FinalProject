@@ -30,32 +30,33 @@ Rules:
 - Remove is a soft delete. It sets `removed`, so checkout history keeps its equipment. Removed equipment appears in no equipment list.
 - The expected return date is the checkout date plus a fixed loan period (one constant). The customer does not enter a date.
 - `DatabaseConnection.open(url)` returns a connection with `PRAGMA foreign_keys = ON`.
-- `UserDatabase.addDefaultAdmin()` inserts the default admin unless it exists. `Main` calls it at startup. No other seed data.
+- Seed data makes a fresh database usable. `UserDatabase.addDefaultUsers()` inserts one admin and one customer unless they exist. `EquipmentDatabase.addDefaultEquipment()` fills the equipment table only while it has no rows. `Main` calls both at startup.
 
 ## Structure
 
 Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`. Tests are in `test/`.
 
 - `model`: `User`, `Equipment`, `Checkout`. Records. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
-- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables.
-- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
+- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables. `SqlRunner` (package-private) prepares, runs, and closes every statement.
+- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. `RecordTable` is the table that every panel uses: it shows a list of records and returns the selected one.
 - `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `HomeController` picks the tabs for the user's role and handles logout.
-- `Main` opens the connection, runs `Schema`, creates the three database objects, adds the default admin, and starts `LoginController`.
+- `Main` opens the connection, runs `Schema`, creates the three database objects, adds the seed data, and starts `LoginController`.
 
 ## Style rules
 
 - One responsibility per class and per method. If a method needs a comment to explain a section, split it.
-- Views hold no logic. They expose getters, setters, and `addXListener(ActionListener)` methods (`addLoginListener`).
+- Views hold no logic. They expose getters, setters, and `addXListener` methods (`addLoginListener(ActionListener)`, `addSelectionListener(ListSelectionListener)`).
 - Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
 - No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
-- Every database method except `authenticate`, `addUser`, and `addDefaultAdmin` takes the logged-in `User`.
+- Every database method except `authenticate`, `addUser`, and the two seed methods takes the logged-in `User`.
 - Admin-only database methods start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods filter by that `User`'s id, never by an id parameter.
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
 - `authenticate` returns an empty `Optional` on a wrong username or password.
 - Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
-- Unchecked exceptions are for bugs only. Wrap `SQLException` in `RuntimeException` with a short message.
-- SQL goes in text blocks. Every parameter goes through `PreparedStatement`. Use try-with-resources for statements.
-- Each database class maps a `ResultSet` row to its model in exactly one private method.
+- Unchecked exceptions are for bugs only. `SqlRunner` wraps `SQLException` in `RuntimeException`.
+- Database classes run all SQL through `SqlRunner`: `sql.update(...)` and `sql.query(...)`. SQL goes in text blocks. Every value is a parameter, never concatenated.
+- Each database class maps a `ResultSet` row to its model in exactly one private method (`toEquipment`).
+- Buttons that act on a selected row are disabled while no row is selected.
 - Models are records. Dates are `java.time.LocalDate`, stored as ISO text.
 - No `System.out`, no commented-out code, no TODOs, no unused imports, fields, or methods.
 - No feature that this file does not name.
@@ -78,7 +79,8 @@ Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the th
 ## Workflow
 
 - Build in small slices. Each slice gets its own branch off `master` and its own pull request, and includes the tests for its database code. A slice adds only the tables, models, and methods that it uses.
-- A reviewer agent that has not seen the author's reasoning checks each pull request diff against this file. Fix confirmed findings before the user reads the result.
+- A reviewer agent that has not seen the author's reasoning checks each pull request. It reports only bugs with a concrete trigger, tests that cannot fail, and lines that can be deleted. It gives no naming opinions and no hardening for unlikely input. Zero findings is the expected result.
+- Apply a finding only when it fixes a real fault or makes the code shorter. A finding that adds code goes to the user as a question, not into the pull request.
 - Only the user merges. Never merge, and never push to `master`.
 - Commit messages follow the existing log ("Add simple user sign up").
 - Slices: (1) schema, models, login, sign up, empty home frame. (2) admin equipment tab. (3) customer available and history tabs. (4) admin borrowers and activity tabs. (5) cleanup pass over the whole codebase.

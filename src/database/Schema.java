@@ -1,8 +1,6 @@
 package database;
 
 import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 
 public class Schema {
     private static final String USERS = """
@@ -16,11 +14,18 @@ public class Schema {
             )
             """;
 
+    private static final String EQUIPMENT = """
+            CREATE TABLE IF NOT EXISTS equipment (
+                equipment_id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                description TEXT NOT NULL,
+                removed INTEGER NOT NULL DEFAULT 0
+            )
+            """;
+
     public static void create(Connection connection) {
-        try (Statement statement = connection.createStatement()) {
-            statement.execute(USERS);
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not create schema", e);
-        }
+        SqlRunner sql = new SqlRunner(connection);
+        sql.update(USERS);
+        sql.update(EQUIPMENT);
     }
 }
