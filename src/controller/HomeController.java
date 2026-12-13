@@ -6,6 +6,7 @@ import model.User.Role;
 import view.ActivityPanel;
 import view.AvailablePanel;
 import view.BorrowersPanel;
+import view.CheckedOutPanel;
 import view.EquipmentPanel;
 import view.HistoryPanel;
 import view.HomeView;
@@ -48,9 +49,13 @@ public class HomeController {
         new AvailableController(availablePanel, databases.equipment(), databases.checkouts(), user);
         view.addTab("Available Equipment", availablePanel);
 
+        CheckedOutPanel checkedOutPanel = new CheckedOutPanel();
+        new CheckedOutController(checkedOutPanel, databases.checkouts(), user);
+        view.addTab("Checked Out", checkedOutPanel);
+
         HistoryPanel historyPanel = new HistoryPanel();
         new HistoryController(historyPanel, databases.checkouts(), user);
-        view.addTab("My Checkouts", historyPanel);
+        view.addTab("History", historyPanel);
     }
 
     private void logout() {

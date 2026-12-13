@@ -32,8 +32,16 @@ public class CheckoutDatabase {
         return sql.query(CHECKOUTS + "ORDER BY checkout_id DESC", this::toCheckout);
     }
 
+    public List<Checkout> getCheckedOut(User user) {
+        return sql.query(
+                CHECKOUTS + "WHERE user_id = ? AND return_date IS NULL ORDER BY checkout_id DESC",
+                this::toCheckout, user.userId());
+    }
+
     public List<Checkout> getHistory(User user) {
-        return sql.query(CHECKOUTS + "WHERE user_id = ? ORDER BY checkout_id DESC", this::toCheckout, user.userId());
+        return sql.query(
+                CHECKOUTS + "WHERE user_id = ? AND return_date IS NOT NULL ORDER BY checkout_id DESC",
+                this::toCheckout, user.userId());
     }
 
     public void checkOut(User user, int equipmentId) throws InvalidOperationException {
