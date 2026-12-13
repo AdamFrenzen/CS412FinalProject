@@ -46,7 +46,7 @@ The application creates `equipment.db` in the project folder on first run. Delet
 
 ## Tests
 
-The 27 JUnit tests in `test` cover the three database classes: login, sign up, equipment changes, checkout and return rules, and role restrictions. Each test uses its own in-memory database, so the tests never change `equipment.db`.
+The 28 JUnit tests in `test` cover the three database classes: login, sign up, equipment changes, checkout and return rules, and role restrictions. Each test uses its own in-memory database, so the tests never change `equipment.db`.
 
 ## Structure
 

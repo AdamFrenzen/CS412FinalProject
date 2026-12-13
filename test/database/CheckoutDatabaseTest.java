@@ -43,12 +43,13 @@ class CheckoutDatabaseTest {
     void checkoutRecordsEquipmentAndDates() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
 
-        Checkout checkout = johnsLatestCheckout();
+        Checkout checkout = johnsOpenCheckout();
 
         LocalDate today = LocalDate.now();
         assertEquals(
                 new Checkout(checkout.checkoutId(), "john", "Camera", "Canon EOS R6", today, today.plusDays(14), null),
                 checkout);
+        assertTrue(checkouts.getHistory(john).isEmpty());
     }
 
     @Test
@@ -76,16 +77,17 @@ class CheckoutDatabaseTest {
     void returnRecordsDateAndMakesEquipmentAvailable() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
 
-        checkouts.returnEquipment(john, johnsLatestCheckout().checkoutId());
+        checkouts.returnEquipment(john, johnsOpenCheckout().checkoutId());
 
-        assertEquals(LocalDate.now(), johnsLatestCheckout().returnDate());
+        assertEquals(LocalDate.now(), checkouts.getHistory(john).getFirst().returnDate());
+        assertTrue(checkouts.getCheckedOut(john).isEmpty());
         assertEquals(1, equipment.getAvailable().size());
     }
 
     @Test
     void checkoutCannotBeReturnedTwice() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
-        int checkoutId = johnsLatestCheckout().checkoutId();
+        int checkoutId = johnsOpenCheckout().checkoutId();
         checkouts.returnEquipment(john, checkoutId);
 
         assertThrows(InvalidOperationException.class, () -> checkouts.returnEquipment(john, checkoutId));
@@ -94,15 +96,23 @@ class CheckoutDatabaseTest {
     @Test
     void customerCannotReturnAnotherCustomersCheckout() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
-        int checkoutId = johnsLatestCheckout().checkoutId();
+        int checkoutId = johnsOpenCheckout().checkoutId();
 
         assertThrows(InvalidOperationException.class, () -> checkouts.returnEquipment(sarah, checkoutId));
-        assertTrue(johnsLatestCheckout().isOpen());
+        assertEquals(1, checkouts.getCheckedOut(john).size());
+    }
+
+    @Test
+    void checkedOutShowsOnlyOwnCheckouts() throws InvalidOperationException {
+        checkouts.checkOut(john, cameraId);
+
+        assertTrue(checkouts.getCheckedOut(sarah).isEmpty());
     }
 
     @Test
     void historyShowsOnlyOwnCheckouts() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
+        checkouts.returnEquipment(john, johnsOpenCheckout().checkoutId());
 
         assertTrue(checkouts.getHistory(sarah).isEmpty());
     }
@@ -118,17 +128,17 @@ class CheckoutDatabaseTest {
     @Test
     void removedEquipmentStaysInHistory() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
-        checkouts.returnEquipment(john, johnsLatestCheckout().checkoutId());
+        checkouts.returnEquipment(john, johnsOpenCheckout().checkoutId());
 
         equipment.remove(ADMIN, cameraId);
 
-        assertEquals("Camera", johnsLatestCheckout().equipmentName());
+        assertEquals("Camera", checkouts.getHistory(john).getFirst().equipmentName());
     }
 
     @Test
     void adminSeesEveryCheckoutWithItsBorrower() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
-        checkouts.returnEquipment(john, johnsLatestCheckout().checkoutId());
+        checkouts.returnEquipment(john, johnsOpenCheckout().checkoutId());
         checkouts.checkOut(sarah, cameraId);
 
         assertEquals(List.of("sarah", "john"), checkouts.getAll(ADMIN).stream().map(Checkout::borrowerUsername).toList());
@@ -139,7 +149,7 @@ class CheckoutDatabaseTest {
         assertThrows(SecurityException.class, () -> checkouts.getAll(john));
     }
 
-    private Checkout johnsLatestCheckout() {
-        return checkouts.getHistory(john).getFirst();
+    private Checkout johnsOpenCheckout() {
+        return checkouts.getCheckedOut(john).getFirst();
     }
 }

@@ -10,8 +10,4 @@ public record Checkout(
         LocalDate checkoutDate,
         LocalDate dueDate,
         LocalDate returnDate) {
-
-    public boolean isOpen() {
-        return returnDate == null;
-    }
 }
