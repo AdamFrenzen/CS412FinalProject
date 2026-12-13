@@ -30,18 +30,9 @@ A new database starts with three accounts and five equipment items.
 
 The Sign Up button on the login window creates more customer accounts.
 
-## Requirements
-
-Java 26. Every library is included in the `lib` folder, so nothing else needs to be installed.
-
-- `lib`: the SQLite driver and the BCrypt library (`sqlite-jdbc`, `spring-security-crypto`, `spring-jcl`)
-- `lib/junit`: JUnit 5.14.0, for the tests
-
 ## Run
 
-**IntelliJ:** open the project folder and run `Main`.
-
-**Command line**, from the project folder:
+Requires Java 26. Every library is included in the `lib` folder. From the project folder:
 
 ```bash
 javac -cp "lib/*" -d out $(find src -name '*.java')
@@ -55,9 +46,7 @@ The application creates `equipment.db` in the project folder on first run. Delet
 
 ## Tests
 
-In IntelliJ, run the tests in the `test` folder.
-
-The 27 tests cover the three database classes: login, sign up, equipment changes, checkout and return rules, and role restrictions. Each test uses its own in-memory database, so the tests never change `equipment.db`.
+The 27 JUnit tests in `test` cover the three database classes: login, sign up, equipment changes, checkout and return rules, and role restrictions. Each test uses its own in-memory database, so the tests never change `equipment.db`.
 
 ## Structure
 
@@ -69,12 +58,6 @@ The source is in `src/`, in four packages.
 | `view` | Swing windows and tab panels. No logic. |
 | `controller` | One controller for each view. Handles clicks and shows messages. |
 | `database` | SQL and authorization. One class for each table. |
-
-Three design decisions:
-
-- **Availability is not stored.** Equipment is available when it is not removed and has no open checkout. One SQL view, `available_equipment`, defines that rule.
-- **Remove is a soft delete.** Removed equipment keeps its place in checkout history.
-- **Checkout and return are each one SQL statement.** The statement changes a row only if the rule allows it, so equipment cannot be checked out twice.
 
 ## AI disclosure
 
