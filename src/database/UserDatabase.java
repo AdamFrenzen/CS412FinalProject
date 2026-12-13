@@ -39,8 +39,9 @@ public class UserDatabase {
         }
     }
 
-    public void addDefaultAdmin() {
+    public void addDefaultUsers() {
         insert("admin", "admin", Role.ADMIN, "Administrator", "admin@example.edu");
+        insert("customer", "customer", Role.CUSTOMER, "Sample Customer", "customer@example.edu");
     }
 
     private boolean insert(String username, String password, Role role, String name, String email) {

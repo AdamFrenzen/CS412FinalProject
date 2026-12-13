@@ -52,16 +52,17 @@ class UserDatabaseTest {
     }
 
     @Test
-    void defaultAdminCanLogInAsAdmin() {
-        users.addDefaultAdmin();
+    void defaultUsersCanLogInWithTheirRoles() {
+        users.addDefaultUsers();
 
         assertEquals(Role.ADMIN, users.authenticate("admin", "admin").orElseThrow().role());
+        assertEquals(Role.CUSTOMER, users.authenticate("customer", "customer").orElseThrow().role());
     }
 
     @Test
-    void addingDefaultAdminTwiceDoesNotFail() {
-        users.addDefaultAdmin();
-        users.addDefaultAdmin();
+    void addingDefaultUsersTwiceDoesNotFail() {
+        users.addDefaultUsers();
+        users.addDefaultUsers();
 
         assertTrue(users.authenticate("admin", "admin").isPresent());
     }

@@ -78,6 +78,14 @@ class EquipmentDatabaseTest {
         assertEquals(before, equipment.getAll(ADMIN));
     }
 
+    @Test
+    void defaultEquipmentFillsOnlyAnEmptyTable() {
+        equipment.addDefaultEquipment();
+        equipment.addDefaultEquipment();
+
+        assertEquals(List.of("Camera", "Laptop", "Microphone", "Projector", "Tripod"), names());
+    }
+
     private List<String> names() {
         return equipment.getAll(ADMIN).stream().map(Equipment::name).toList();
     }

@@ -13,8 +13,9 @@ public class Main {
         Connection connection = DatabaseConnection.open("jdbc:sqlite:equipment.db");
         Schema.create(connection);
         UserDatabase users = new UserDatabase(connection);
-        users.addDefaultAdmin();
+        users.addDefaultUsers();
         EquipmentDatabase equipment = new EquipmentDatabase(connection);
+        equipment.addDefaultEquipment();
         SwingUtilities.invokeLater(() -> new LoginController(new LoginView(), users, equipment));
     }
 }

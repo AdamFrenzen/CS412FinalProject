@@ -51,6 +51,19 @@ public class EquipmentDatabase {
                 """, equipmentId);
     }
 
+    public void addDefaultEquipment() {
+        sql.update("""
+                INSERT INTO equipment (name, description)
+                SELECT * FROM (VALUES
+                    ('Camera', 'Canon EOS R6 with 24-105mm lens'),
+                    ('Laptop', 'MacBook Pro 14 inch'),
+                    ('Microphone', 'Rode NT-USB'),
+                    ('Projector', 'Epson 1080p'),
+                    ('Tripod', 'Carbon fiber, 60 inch'))
+                WHERE NOT EXISTS (SELECT 1 FROM equipment)
+                """);
+    }
+
     private Equipment toEquipment(ResultSet row) throws SQLException {
         return new Equipment(
                 row.getInt("equipment_id"),

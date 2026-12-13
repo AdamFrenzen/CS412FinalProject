@@ -30,7 +30,7 @@ Rules:
 - Remove is a soft delete. It sets `removed`, so checkout history keeps its equipment. Removed equipment appears in no equipment list.
 - The expected return date is the checkout date plus a fixed loan period (one constant). The customer does not enter a date.
 - `DatabaseConnection.open(url)` returns a connection with `PRAGMA foreign_keys = ON`.
-- `UserDatabase.addDefaultAdmin()` inserts the default admin unless it exists. `Main` calls it at startup. No other seed data.
+- Seed data makes a fresh database usable. `UserDatabase.addDefaultUsers()` inserts one admin and one customer unless they exist. `EquipmentDatabase.addDefaultEquipment()` fills the equipment table only while it has no rows. `Main` calls both at startup.
 
 ## Structure
 
@@ -40,7 +40,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables. `SqlRunner` (package-private) prepares, runs, and closes every statement.
 - `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. `RecordTable` is the table that every panel uses: it shows a list of records and returns the selected one.
 - `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `HomeController` picks the tabs for the user's role and handles logout.
-- `Main` opens the connection, runs `Schema`, creates the three database objects, adds the default admin, and starts `LoginController`.
+- `Main` opens the connection, runs `Schema`, creates the three database objects, adds the seed data, and starts `LoginController`.
 
 ## Style rules
 
@@ -48,7 +48,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - Views hold no logic. They expose getters, setters, and `addXListener` methods (`addLoginListener(ActionListener)`, `addSelectionListener(ListSelectionListener)`).
 - Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
 - No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
-- Every database method except `authenticate`, `addUser`, and `addDefaultAdmin` takes the logged-in `User`.
+- Every database method except `authenticate`, `addUser`, and the two seed methods takes the logged-in `User`.
 - Admin-only database methods start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods filter by that `User`'s id, never by an id parameter.
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
 - `authenticate` returns an empty `Optional` on a wrong username or password.
