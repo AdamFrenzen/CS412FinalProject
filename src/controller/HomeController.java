@@ -51,11 +51,11 @@ public class HomeController {
 
         CheckedOutPanel checkedOutPanel = new CheckedOutPanel();
         new CheckedOutController(checkedOutPanel, databases.checkouts(), user);
-        view.addTab("Checked Out", checkedOutPanel);
+        view.addTab("Current Checkouts", checkedOutPanel);
 
         HistoryPanel historyPanel = new HistoryPanel();
         new HistoryController(historyPanel, databases.checkouts(), user);
-        view.addTab("History", historyPanel);
+        view.addTab("Checkout History", historyPanel);
     }
 
     private void logout() {
