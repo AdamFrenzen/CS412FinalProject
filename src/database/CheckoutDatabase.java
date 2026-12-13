@@ -14,7 +14,8 @@ public class CheckoutDatabase {
     private static final int LOAN_DAYS = 14;
 
     private static final String CHECKOUTS = """
-            SELECT checkout_id, username, equipment.name AS equipment_name, checkout_date, due_date, return_date
+            SELECT checkout_id, username, equipment.name AS equipment_name, description,
+                   checkout_date, due_date, return_date
             FROM checkout
             JOIN users USING (user_id)
             JOIN equipment USING (equipment_id)
@@ -64,6 +65,7 @@ public class CheckoutDatabase {
                 row.getInt("checkout_id"),
                 row.getString("username"),
                 row.getString("equipment_name"),
+                row.getString("description"),
                 row.getObject("checkout_date", LocalDate.class),
                 row.getObject("due_date", LocalDate.class),
                 row.getObject("return_date", LocalDate.class));

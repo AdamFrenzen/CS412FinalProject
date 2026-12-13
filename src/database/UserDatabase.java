@@ -44,6 +44,9 @@ public class UserDatabase {
     }
 
     public void addUser(String username, String password, String name, String email) throws InvalidOperationException {
+        if (password.length() > 72) {
+            throw new InvalidOperationException("Password must be 72 characters or fewer.");
+        }
         if (!insert(username, password, Role.CUSTOMER, name, email)) {
             throw new InvalidOperationException("That username is taken.");
         }
