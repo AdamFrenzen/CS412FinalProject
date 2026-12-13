@@ -30,7 +30,7 @@ Rules:
 - Remove is a soft delete. It sets `removed`, so checkout history keeps its equipment. Removed equipment appears in no equipment list.
 - The expected return date is the checkout date plus a fixed loan period (one constant). The customer does not enter a date.
 - `DatabaseConnection.open(url)` returns a connection with `PRAGMA foreign_keys = ON`.
-- Seed data makes a fresh database usable. `UserDatabase.addDefaultUsers()` inserts one admin and one customer unless they exist. `EquipmentDatabase.addDefaultEquipment()` fills the equipment table only while it has no rows. `Main` calls both at startup.
+- Seed data makes a fresh database usable. `UserDatabase.addDefaultUsers()` inserts one admin and two customers unless they exist. `EquipmentDatabase.addDefaultEquipment()` fills the equipment table only while it has no rows. `Main` calls both at startup.
 
 ## Structure
 

@@ -57,6 +57,7 @@ class UserDatabaseTest {
 
         assertEquals(Role.ADMIN, users.authenticate("admin", "admin").orElseThrow().role());
         assertEquals(Role.CUSTOMER, users.authenticate("customer", "customer").orElseThrow().role());
+        assertEquals(Role.CUSTOMER, users.authenticate("customer2", "customer2").orElseThrow().role());
     }
 
     @Test
