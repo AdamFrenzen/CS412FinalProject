@@ -23,7 +23,7 @@ public class HomeView extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    public void addTab(String title, JPanel panel) {
+    public void addTab(String title, TabPanel<?> panel) {
         tabs.addTab(title, panel);
     }
 

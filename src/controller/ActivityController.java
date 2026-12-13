@@ -6,6 +6,6 @@ import view.ActivityPanel;
 
 public class ActivityController {
     public ActivityController(ActivityPanel view, CheckoutDatabase checkouts, User user) {
-        view.addShownListener(() -> view.setCheckouts(checkouts.getAll(user)));
+        view.addShownListener(() -> view.setRecords(checkouts.getAll(user)));
     }
 }

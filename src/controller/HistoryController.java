@@ -32,7 +32,7 @@ public class HistoryController {
     }
 
     private void refresh() {
-        view.setCheckouts(checkouts.getHistory(user));
+        view.setRecords(checkouts.getHistory(user));
         view.setReturnEnabled(false);
     }
 }
