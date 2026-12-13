@@ -26,7 +26,7 @@ The database file is `equipment.db`. It is not tracked by git (`*.db` is in `.gi
 
 Rules:
 
-- Availability is not stored. Equipment is available when it is not removed and has no checkout row with a null `return_date`.
+- Availability is not stored. Equipment is available when it is not removed and has no checkout row with a null `return_date`. The SQL view `available_equipment` is the one definition of that rule, and every query that needs it reads the view.
 - Remove is a soft delete. It sets `removed`, so checkout history keeps its equipment. Removed equipment appears in no equipment list.
 - The expected return date is the checkout date plus a fixed loan period (one constant). The customer does not enter a date.
 - `DatabaseConnection.open(url)` returns a connection with `PRAGMA foreign_keys = ON`.
@@ -37,8 +37,8 @@ Rules:
 Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`. Tests are in `test/`.
 
 - `model`: `User`, `Equipment`, `Checkout`. Records. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
-- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables. `SqlRunner` (package-private) prepares, runs, and closes every statement.
-- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. `RecordTable` is the table that every panel uses: it shows a list of records and returns the selected one.
+- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables. `SqlRunner` (package-private) prepares, runs, and closes every statement. `Databases` is a record that carries the three database objects to the controllers.
+- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. `RecordTable` is the table that every panel uses: it shows a list of records and returns the selected one. Every panel extends `TabPanel`, which reports when its tab is shown.
 - `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `HomeController` picks the tabs for the user's role and handles logout.
 - `Main` opens the connection, runs `Schema`, creates the three database objects, adds the seed data, and starts `LoginController`.
 
@@ -48,8 +48,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - Views hold no logic. They expose getters, setters, and `addXListener` methods (`addLoginListener(ActionListener)`, `addSelectionListener(ListSelectionListener)`).
 - Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
 - No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
-- Every database method except `authenticate`, `addUser`, and the two seed methods takes the logged-in `User`.
-- Admin-only database methods start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods filter by that `User`'s id, never by an id parameter.
+- Admin-only database methods take the logged-in `User` and start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods take the `User` and filter by its id, never by an id parameter. `getAvailable` is open to every role and takes no user.
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
 - `authenticate` returns an empty `Optional` on a wrong username or password.
 - Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
@@ -57,6 +56,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - Database classes run all SQL through `SqlRunner`: `sql.update(...)` and `sql.query(...)`. SQL goes in text blocks. Every value is a parameter, never concatenated.
 - Each database class maps a `ResultSet` row to its model in exactly one private method (`toEquipment`).
 - Buttons that act on a selected row are disabled while no row is selected.
+- A panel controller loads its data in a `refresh` method registered with `view.addShownListener`, so every tab is current when the user opens it.
 - Models are records. Dates are `java.time.LocalDate`, stored as ISO text.
 - No `System.out`, no commented-out code, no TODOs, no unused imports, fields, or methods.
 - No feature that this file does not name.

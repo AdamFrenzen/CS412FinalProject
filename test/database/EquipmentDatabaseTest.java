@@ -1,6 +1,7 @@
 package database;
 
 import model.Equipment;
+import model.InvalidOperationException;
 import model.User;
 import model.User.Role;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,7 +56,7 @@ class EquipmentDatabaseTest {
     }
 
     @Test
-    void removeHidesOnlyTheGivenEquipment() {
+    void removeHidesOnlyTheGivenEquipment() throws InvalidOperationException {
         equipment.add(ADMIN, "Camera", "Canon EOS R6");
         equipment.add(ADMIN, "Tripod", "Carbon fiber");
         int cameraId = equipment.getAll(ADMIN).getFirst().equipmentId();

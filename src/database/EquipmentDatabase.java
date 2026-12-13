@@ -1,6 +1,7 @@
 package database;
 
 import model.Equipment;
+import model.InvalidOperationException;
 import model.User;
 
 import java.sql.Connection;
@@ -25,6 +26,14 @@ public class EquipmentDatabase {
                 """, this::toEquipment);
     }
 
+    public List<Equipment> getAvailable() {
+        return sql.query("""
+                SELECT equipment_id, name, description
+                FROM available_equipment
+                ORDER BY name
+                """, this::toEquipment);
+    }
+
     public void add(User user, String name, String description) {
         user.requireAdmin();
         sql.update("""
@@ -42,13 +51,16 @@ public class EquipmentDatabase {
                 """, name, description, equipmentId);
     }
 
-    public void remove(User user, int equipmentId) {
+    public void remove(User user, int equipmentId) throws InvalidOperationException {
         user.requireAdmin();
-        sql.update("""
+        int removed = sql.update("""
                 UPDATE equipment
                 SET removed = 1
-                WHERE equipment_id = ?
+                WHERE equipment_id IN (SELECT equipment_id FROM available_equipment WHERE equipment_id = ?)
                 """, equipmentId);
+        if (removed == 0) {
+            throw new InvalidOperationException("Equipment that is checked out cannot be removed.");
+        }
     }
 
     public void addDefaultEquipment() {

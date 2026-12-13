@@ -1,7 +1,6 @@
 package controller;
 
-import database.EquipmentDatabase;
-import database.UserDatabase;
+import database.Databases;
 import model.User;
 import view.HomeView;
 import view.LoginView;
@@ -11,30 +10,28 @@ import javax.swing.JOptionPane;
 
 public class LoginController {
     private final LoginView view;
-    private final UserDatabase users;
-    private final EquipmentDatabase equipment;
+    private final Databases databases;
 
-    public LoginController(LoginView view, UserDatabase users, EquipmentDatabase equipment) {
+    public LoginController(LoginView view, Databases databases) {
         this.view = view;
-        this.users = users;
-        this.equipment = equipment;
+        this.databases = databases;
         view.addLoginListener(e -> login());
         view.addSignUpListener(e -> showSignUp());
         view.setVisible(true);
     }
 
     private void login() {
-        users.authenticate(view.getUsername(), view.getPassword()).ifPresentOrElse(
+        databases.users().authenticate(view.getUsername(), view.getPassword()).ifPresentOrElse(
                 this::showHome,
                 () -> JOptionPane.showMessageDialog(view, "Wrong username or password."));
     }
 
     private void showSignUp() {
-        new SignUpController(new SignUpView(view), users);
+        new SignUpController(new SignUpView(view), databases.users());
     }
 
     private void showHome(User user) {
         view.dispose();
-        new HomeController(new HomeView(user.username()), user, users, equipment);
+        new HomeController(new HomeView(user.username()), user, databases);
     }
 }
