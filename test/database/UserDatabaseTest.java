@@ -61,6 +61,13 @@ class UserDatabaseTest {
     }
 
     @Test
+    void passwordOf72CharactersIsAccepted() throws InvalidOperationException {
+        users.addUser("john", "x".repeat(72), "John Smith", "john@example.edu");
+
+        assertTrue(users.authenticate("john", "x".repeat(72)).isPresent());
+    }
+
+    @Test
     void borrowersAreTheCustomers() {
         users.addDefaultUsers();
         User admin = users.authenticate("admin", "admin").orElseThrow();

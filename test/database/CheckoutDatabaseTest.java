@@ -118,6 +118,19 @@ class CheckoutDatabaseTest {
     }
 
     @Test
+    void customerListsShowNewestFirst() throws InvalidOperationException {
+        equipment.add(ADMIN, "Laptop", "MacBook Pro 14 inch");
+        checkouts.checkOut(john, equipment.getAvailable().getLast().equipmentId());
+        checkouts.checkOut(john, cameraId);
+        assertEquals(List.of("Camera", "Laptop"), equipmentNames(checkouts.getCheckedOut(john)));
+
+        for (Checkout checkout : checkouts.getCheckedOut(john)) {
+            checkouts.returnEquipment(john, checkout.checkoutId());
+        }
+        assertEquals(List.of("Camera", "Laptop"), equipmentNames(checkouts.getHistory(john)));
+    }
+
+    @Test
     void checkedOutEquipmentCannotBeRemoved() throws InvalidOperationException {
         checkouts.checkOut(john, cameraId);
 
@@ -147,6 +160,10 @@ class CheckoutDatabaseTest {
     @Test
     void customerCannotSeeEveryCheckout() {
         assertThrows(SecurityException.class, () -> checkouts.getAll(john));
+    }
+
+    private List<String> equipmentNames(List<Checkout> list) {
+        return list.stream().map(Checkout::equipmentName).toList();
     }
 
     private Checkout johnsOpenCheckout() {
