@@ -34,7 +34,7 @@ public class AvailableController {
     }
 
     private void refresh() {
-        view.setEquipment(equipment.getAvailable());
+        view.setRecords(equipment.getAvailable());
         view.setCheckOutEnabled(false);
     }
 }

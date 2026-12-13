@@ -55,7 +55,7 @@ public class EquipmentController {
     }
 
     private void refresh() {
-        view.setEquipment(equipment.getAll(user));
+        view.setRecords(equipment.getAll(user));
         view.setForm("", "");
         view.setEditEnabled(false);
     }

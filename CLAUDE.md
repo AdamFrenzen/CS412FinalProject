@@ -38,7 +38,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 
 - `model`: `User`, `Equipment`, `Checkout`. Records. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
 - `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables. `SqlRunner` (package-private) prepares, runs, and closes every statement. `Databases` is a record that carries the three database objects to the controllers.
-- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. `RecordTable` is the table that every panel uses: it shows a list of records and returns the selected one. Every panel extends `TabPanel`, which reports when its tab is shown.
+- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. Every panel extends `TabPanel<T>`, which holds the panel's `RecordTable<T>` and reports when its tab is shown. `RecordTable` shows a list of records and returns the selected one. A panel class adds only its columns and its own buttons.
 - `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `HomeController` picks the tabs for the user's role and handles logout.
 - `Main` opens the connection, runs `Schema`, creates the three database objects, adds the seed data, and starts `LoginController`.
 
@@ -51,12 +51,12 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - Admin-only database methods take the logged-in `User` and start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods take the `User` and filter by its id, never by an id parameter. `getAvailable` is open to every role and takes no user.
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
 - `authenticate` returns an empty `Optional` on a wrong username or password.
-- Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
+- Checkout and return are each one conditional statement (`INSERT ... SELECT ... FROM available_equipment`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
 - Unchecked exceptions are for bugs only. `SqlRunner` wraps `SQLException` in `RuntimeException`.
 - Database classes run all SQL through `SqlRunner`: `sql.update(...)` and `sql.query(...)`. SQL goes in text blocks. Every value is a parameter, never concatenated.
 - Each database class maps a `ResultSet` row to its model in exactly one private method (`toEquipment`).
 - Buttons that act on a selected row are disabled while no row is selected.
-- A panel controller loads its data in a `refresh` method registered with `view.addShownListener`, so every tab is current when the user opens it.
+- A panel controller loads its data in a listener registered with `view.addShownListener`, so every tab is current when the user opens it.
 - Models are records. Dates are `java.time.LocalDate`, stored as ISO text.
 - No `System.out`, no commented-out code, no TODOs, no unused imports, fields, or methods.
 - No feature that this file does not name.
@@ -78,9 +78,8 @@ Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the th
 
 ## Workflow
 
-- Build in small slices. Each slice gets its own branch off `master` and its own pull request, and includes the tests for its database code. A slice adds only the tables, models, and methods that it uses.
+- Each change gets its own branch off `master` and its own pull request, and includes the tests for its database code. A change adds only the tables, models, and methods that it uses.
 - A reviewer agent that has not seen the author's reasoning checks each pull request. It reports only bugs with a concrete trigger, tests that cannot fail, and lines that can be deleted. It gives no naming opinions and no hardening for unlikely input. Zero findings is the expected result.
 - Apply a finding only when it fixes a real fault or makes the code shorter. A finding that adds code goes to the user as a question, not into the pull request.
 - Only the user merges. Never merge, and never push to `master`.
 - Commit messages follow the existing log ("Add simple user sign up").
-- Slices: (1) schema, models, login, sign up, empty home frame. (2) admin equipment tab. (3) customer available and history tabs. (4) admin borrowers and activity tabs. (5) cleanup pass over the whole codebase.
