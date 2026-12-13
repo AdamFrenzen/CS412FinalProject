@@ -5,7 +5,6 @@ import model.User;
 import model.User.Role;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
-import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -13,9 +12,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class UserDatabase {
-    // BCrypt refuses to hash anything longer.
-    private static final int MAX_PASSWORD_BYTES = 72;
-
     private record Login(User user, String passwordHash) {}
 
     private final SqlRunner sql;
@@ -38,9 +34,6 @@ public class UserDatabase {
     }
 
     public void addUser(String username, String password, String name, String email) throws InvalidOperationException {
-        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
-            throw new InvalidOperationException("That password is too long.");
-        }
         if (!insert(username, password, Role.CUSTOMER, name, email)) {
             throw new InvalidOperationException("That username is taken.");
         }

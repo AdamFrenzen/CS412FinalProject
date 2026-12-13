@@ -25,20 +25,17 @@ public class EquipmentController {
     }
 
     private void add() {
-        saveForm(() -> equipment.add(user, view.getEquipmentName(), view.getDescription()));
+        if (hasName()) {
+            equipment.add(user, view.getEquipmentName(), view.getDescription());
+            refresh();
+        }
     }
 
     private void save() {
-        saveForm(() -> equipment.update(user, selectedId(), view.getEquipmentName(), view.getDescription()));
-    }
-
-    private void saveForm(Runnable write) {
-        if (view.getEquipmentName().isBlank()) {
-            JOptionPane.showMessageDialog(view, "Name is required.");
-            return;
+        if (hasName()) {
+            equipment.update(user, selectedId(), view.getEquipmentName(), view.getDescription());
+            refresh();
         }
-        write.run();
-        refresh();
     }
 
     private void remove() {
@@ -56,6 +53,14 @@ public class EquipmentController {
         view.setEquipment(equipment.getAll(user));
         view.setForm("", "");
         view.setEditEnabled(false);
+    }
+
+    private boolean hasName() {
+        if (view.getEquipmentName().isBlank()) {
+            JOptionPane.showMessageDialog(view, "Name is required.");
+            return false;
+        }
+        return true;
     }
 
     // Save and Remove are enabled only while a row is selected.

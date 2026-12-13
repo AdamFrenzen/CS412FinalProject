@@ -21,7 +21,7 @@ public class EquipmentDatabase {
                 SELECT equipment_id, name, description
                 FROM equipment
                 WHERE removed = 0
-                ORDER BY name COLLATE NOCASE
+                ORDER BY name
                 """, this::toEquipment);
     }
 

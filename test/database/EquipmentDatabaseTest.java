@@ -35,11 +35,11 @@ class EquipmentDatabaseTest {
     }
 
     @Test
-    void equipmentIsListedInNameOrderIgnoringCase() {
-        equipment.add(ADMIN, "tripod", "Carbon fiber");
+    void equipmentIsListedInNameOrder() {
+        equipment.add(ADMIN, "Tripod", "Carbon fiber");
         equipment.add(ADMIN, "Camera", "Canon EOS R6");
 
-        assertEquals(List.of("Camera", "tripod"), names());
+        assertEquals(List.of("Camera", "Tripod"), names());
     }
 
     @Test

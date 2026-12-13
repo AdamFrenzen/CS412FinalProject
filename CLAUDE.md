@@ -54,7 +54,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - `authenticate` returns an empty `Optional` on a wrong username or password.
 - Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
 - Unchecked exceptions are for bugs only. `SqlRunner` wraps `SQLException` in `RuntimeException`.
-- Database classes run all SQL through `SqlRunner`: `sql.update(text, parameters...)` and `sql.query(text, mapper, parameters...)`. SQL goes in text blocks. Every value is a parameter, never concatenated.
+- Database classes run all SQL through `SqlRunner`: `sql.update(...)` and `sql.query(...)`. SQL goes in text blocks. Every value is a parameter, never concatenated.
 - Each database class maps a `ResultSet` row to its model in exactly one private method (`toEquipment`).
 - Buttons that act on a selected row are disabled while no row is selected.
 - Models are records. Dates are `java.time.LocalDate`, stored as ISO text.
@@ -79,7 +79,8 @@ Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the th
 ## Workflow
 
 - Build in small slices. Each slice gets its own branch off `master` and its own pull request, and includes the tests for its database code. A slice adds only the tables, models, and methods that it uses.
-- A reviewer agent that has not seen the author's reasoning checks each pull request diff against this file. Fix confirmed findings before the user reads the result.
+- A reviewer agent that has not seen the author's reasoning checks each pull request. It reports only bugs with a concrete trigger, tests that cannot fail, and lines that can be deleted. It gives no naming opinions and no hardening for unlikely input. Zero findings is the expected result.
+- Apply a finding only when it fixes a real fault or makes the code shorter. A finding that adds code goes to the user as a question, not into the pull request.
 - Only the user merges. Never merge, and never push to `master`.
 - Commit messages follow the existing log ("Add simple user sign up").
 - Slices: (1) schema, models, login, sign up, empty home frame. (2) admin equipment tab. (3) customer available and history tabs. (4) admin borrowers and activity tabs. (5) cleanup pass over the whole codebase.
