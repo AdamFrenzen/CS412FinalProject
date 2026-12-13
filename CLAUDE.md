@@ -30,17 +30,17 @@ Rules:
 - Remove is a soft delete. It sets `removed`, so checkout history keeps its equipment. Removed equipment appears in no equipment list.
 - The expected return date is the checkout date plus a fixed loan period (one constant). The customer does not enter a date.
 - `DatabaseConnection.open(url)` returns a connection with `PRAGMA foreign_keys = ON`.
-- `Schema` creates the tables and inserts one default admin when `users` is empty. No other seed data.
+- `UserDatabase.addDefaultAdmin()` inserts the default admin unless it exists. `Main` calls it at startup. No other seed data.
 
 ## Structure
 
 Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`. Tests are in `test/`.
 
-- `model`: `User`, `Equipment`, `Checkout`. Immutable data. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
+- `model`: `User`, `Equipment`, `Checkout`. Records. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
 - `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables.
-- `view`: `LoginView`, `SignUpView`, and `DashboardView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
+- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `DashboardView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
 - `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `DashboardController` picks the tabs for the user's role and handles logout.
-- `Main` opens the connection, runs `Schema`, creates the three database objects, and starts `LoginController`.
+- `Main` opens the connection, runs `Schema`, creates the three database objects, adds the default admin, and starts `LoginController`.
 
 ## Style rules
 
@@ -56,7 +56,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - Unchecked exceptions are for bugs only. Wrap `SQLException` in `RuntimeException` with a short message.
 - SQL goes in text blocks. Every parameter goes through `PreparedStatement`. Use try-with-resources for statements.
 - Each database class maps a `ResultSet` row to its model in exactly one private method.
-- Model fields are `private final`. Dates are `java.time.LocalDate`, stored as ISO text.
+- Models are records. Dates are `java.time.LocalDate`, stored as ISO text.
 - No `System.out`, no commented-out code, no TODOs, no unused imports, fields, or methods.
 - No feature that this file does not name.
 - Comments explain why, never what. No em dashes anywhere.
@@ -77,7 +77,7 @@ Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the th
 
 ## Workflow
 
-- Build in small slices. Each slice gets its own branch off `master` and its own pull request, and includes the tests for its database code.
+- Build in small slices. Each slice gets its own branch off `master` and its own pull request, and includes the tests for its database code. A slice adds only the tables, models, and methods that it uses.
 - A reviewer agent that has not seen the author's reasoning checks each pull request diff against this file. Fix confirmed findings before the user reads the result.
 - Only the user merges. Never merge, and never push to `master`.
 - Commit messages follow the existing log ("Add simple user sign up").
