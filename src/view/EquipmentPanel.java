@@ -15,7 +15,7 @@ import java.awt.event.ActionListener;
 import java.util.List;
 import java.util.Optional;
 
-public class EquipmentPanel extends JPanel {
+public class EquipmentPanel extends TabPanel {
     private final RecordTable<Equipment> table = new RecordTable<>(List.of(
             new Column<>("Name", Equipment::name),
             new Column<>("Description", Equipment::description)));
@@ -26,7 +26,6 @@ public class EquipmentPanel extends JPanel {
     private final JButton removeButton = new JButton("Remove");
 
     public EquipmentPanel() {
-        super(new BorderLayout());
         JPanel fields = new JPanel();
         fields.add(new JLabel("Name:"));
         fields.add(nameField);

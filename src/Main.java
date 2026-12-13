@@ -1,5 +1,7 @@
 import controller.LoginController;
+import database.CheckoutDatabase;
 import database.DatabaseConnection;
+import database.Databases;
 import database.EquipmentDatabase;
 import database.Schema;
 import database.UserDatabase;
@@ -12,10 +14,12 @@ public class Main {
     public static void main(String[] args) {
         Connection connection = DatabaseConnection.open("jdbc:sqlite:equipment.db");
         Schema.create(connection);
-        UserDatabase users = new UserDatabase(connection);
-        users.addDefaultUsers();
-        EquipmentDatabase equipment = new EquipmentDatabase(connection);
-        equipment.addDefaultEquipment();
-        SwingUtilities.invokeLater(() -> new LoginController(new LoginView(), users, equipment));
+        Databases databases = new Databases(
+                new UserDatabase(connection),
+                new EquipmentDatabase(connection),
+                new CheckoutDatabase(connection));
+        databases.users().addDefaultUsers();
+        databases.equipment().addDefaultEquipment();
+        SwingUtilities.invokeLater(() -> new LoginController(new LoginView(), databases));
     }
 }

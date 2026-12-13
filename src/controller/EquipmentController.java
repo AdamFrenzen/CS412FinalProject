@@ -2,6 +2,7 @@ package controller;
 
 import database.EquipmentDatabase;
 import model.Equipment;
+import model.InvalidOperationException;
 import model.User;
 import view.EquipmentPanel;
 
@@ -21,7 +22,7 @@ public class EquipmentController {
         view.addSaveListener(e -> save());
         view.addRemoveListener(e -> remove());
         view.addSelectionListener(e -> showSelected());
-        refresh();
+        view.addShownListener(this::refresh);
     }
 
     private void add() {
@@ -39,8 +40,12 @@ public class EquipmentController {
     }
 
     private void remove() {
-        equipment.remove(user, selectedId());
-        refresh();
+        try {
+            equipment.remove(user, selectedId());
+            refresh();
+        } catch (InvalidOperationException e) {
+            JOptionPane.showMessageDialog(view, e.getMessage());
+        }
     }
 
     private void showSelected() {
