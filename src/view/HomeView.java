@@ -7,10 +7,10 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ActionListener;
 
-public class DashboardView extends JFrame {
+public class HomeView extends JFrame {
     private final JButton logoutButton = new JButton("Log Out");
 
-    public DashboardView(String username) {
+    public HomeView(String username) {
         super("Equipment Checkout: " + username);
         JPanel header = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         header.add(logoutButton);

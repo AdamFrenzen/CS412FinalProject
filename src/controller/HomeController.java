@@ -1,14 +1,14 @@
 package controller;
 
 import database.UserDatabase;
-import view.DashboardView;
+import view.HomeView;
 import view.LoginView;
 
-public class DashboardController {
-    private final DashboardView view;
+public class HomeController {
+    private final HomeView view;
     private final UserDatabase users;
 
-    public DashboardController(DashboardView view, UserDatabase users) {
+    public HomeController(HomeView view, UserDatabase users) {
         this.view = view;
         this.users = users;
         view.addLogoutListener(e -> logout());

@@ -2,7 +2,7 @@ package controller;
 
 import database.UserDatabase;
 import model.User;
-import view.DashboardView;
+import view.HomeView;
 import view.LoginView;
 import view.SignUpView;
 
@@ -22,7 +22,7 @@ public class LoginController {
 
     private void login() {
         users.authenticate(view.getUsername(), view.getPassword()).ifPresentOrElse(
-                this::showDashboard,
+                this::showHome,
                 () -> JOptionPane.showMessageDialog(view, "Wrong username or password."));
     }
 
@@ -30,8 +30,8 @@ public class LoginController {
         new SignUpController(new SignUpView(view), users);
     }
 
-    private void showDashboard(User user) {
+    private void showHome(User user) {
         view.dispose();
-        new DashboardController(new DashboardView(user.username()), users);
+        new HomeController(new HomeView(user.username()), users);
     }
 }

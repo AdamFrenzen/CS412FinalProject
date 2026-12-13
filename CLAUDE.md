@@ -38,8 +38,8 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 
 - `model`: `User`, `Equipment`, `Checkout`. Records. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
 - `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables.
-- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `DashboardView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
-- `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `DashboardController` picks the tabs for the user's role and handles logout.
+- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
+- `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `HomeController` picks the tabs for the user's role and handles logout.
 - `Main` opens the connection, runs `Schema`, creates the three database objects, adds the default admin, and starts `LoginController`.
 
 ## Style rules
@@ -81,4 +81,4 @@ Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the th
 - A reviewer agent that has not seen the author's reasoning checks each pull request diff against this file. Fix confirmed findings before the user reads the result.
 - Only the user merges. Never merge, and never push to `master`.
 - Commit messages follow the existing log ("Add simple user sign up").
-- Slices: (1) schema, models, login, sign up, empty dashboard. (2) admin equipment tab. (3) customer available and history tabs. (4) admin borrowers and activity tabs. (5) cleanup pass over the whole codebase.
+- Slices: (1) schema, models, login, sign up, empty home frame. (2) admin equipment tab. (3) customer available and history tabs. (4) admin borrowers and activity tabs. (5) cleanup pass over the whole codebase.
