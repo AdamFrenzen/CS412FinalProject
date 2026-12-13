@@ -29,28 +29,31 @@ Rules:
 - Availability is not stored. Equipment is available when it is not removed and has no checkout row with a null `return_date`.
 - Remove is a soft delete. It sets `removed`, so checkout history keeps its equipment. Removed equipment appears in no equipment list.
 - The expected return date is the checkout date plus a fixed loan period (one constant). The customer does not enter a date.
-- `DatabaseConnection` runs `PRAGMA foreign_keys = ON`.
-- `Schema` inserts one default admin when `users` is empty. No other seed data.
+- `DatabaseConnection.open(url)` returns a connection with `PRAGMA foreign_keys = ON`.
+- `Schema` creates the tables and inserts one default admin when `users` is empty. No other seed data.
 
 ## Structure
 
-Source is in `src/`, in four packages. `Main` is at the root of `src/`. Tests are in `test/`.
+Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`. Tests are in `test/`.
 
-- `Model`: `User`, `Equipment`, `Checkout`. Immutable data. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display.
-- `Database`: `DatabaseConnection` (the connection), `Schema` (creates tables), and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables.
-- `View`: `LoginView`, `SignUpView`, and `DashboardView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
-- `Controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `DashboardController` picks the tabs for the user's role and handles logout.
+- `model`: `User`, `Equipment`, `Checkout`. Immutable data. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
+- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables.
+- `view`: `LoginView`, `SignUpView`, and `DashboardView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
+- `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `DashboardController` picks the tabs for the user's role and handles logout.
+- `Main` opens the connection, runs `Schema`, creates the three database objects, and starts `LoginController`.
 
 ## Style rules
 
 - One responsibility per class and per method. If a method needs a comment to explain a section, split it.
-- Views hold no logic. They expose getters, setters, and `addActionListenerX(ActionListener)` methods.
-- Controllers register private inner `ActionListener` classes named `XListener`. They validate input and show every message with `JOptionPane`.
-- Database methods are static. Every one except `authenticate` and `addUser` takes the logged-in `User`.
+- Views hold no logic. They expose getters, setters, and `addXListener(ActionListener)` methods (`addLoginListener`).
+- Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
+- No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
+- Every database method except `authenticate` and `addUser` takes the logged-in `User`.
 - Admin-only database methods start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods filter by that `User`'s id, never by an id parameter.
-- Expected failures are return values, not exceptions. A write returns `false` when it changes no row. `authenticate` returns an empty `Optional` on a wrong username or password.
-- Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write.
-- Exceptions are for bugs only. Wrap `SQLException` in `RuntimeException` with a short message.
+- A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
+- `authenticate` returns an empty `Optional` on a wrong username or password.
+- Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
+- Unchecked exceptions are for bugs only. Wrap `SQLException` in `RuntimeException` with a short message.
 - SQL goes in text blocks. Every parameter goes through `PreparedStatement`. Use try-with-resources for statements.
 - Each database class maps a `ResultSet` row to its model in exactly one private method.
 - Model fields are `private final`. Dates are `java.time.LocalDate`, stored as ISO text.
@@ -70,7 +73,7 @@ javac -cp "$HOME/Downloads/*" -d out $(find src -name '*.java')
 java --enable-native-access=ALL-UNNAMED -cp "out:$HOME/Downloads/*" Main
 ```
 
-Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the three database classes. `DatabaseConnection` reads its URL from the `db.url` system property and defaults to `jdbc:sqlite:equipment.db`. Tests set it to `jdbc:sqlite::memory:` so they never touch the real file.
+Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the three database classes. Each test opens its own `jdbc:sqlite::memory:` connection, so tests never touch the real file.
 
 ## Workflow
 
