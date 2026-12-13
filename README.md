@@ -32,14 +32,24 @@ The Sign Up button on the login window creates more customer accounts.
 
 ## Run
 
-Requires Java 26. Every library is included in the `lib` folder. From the project folder:
+Requires Java 21 or later. Every library is included in the `lib` folder.
+
+Compile, from the project folder:
 
 ```bash
-javac -cp "lib/*" -d out $(find src -name '*.java')
+javac -cp "lib/*" -d out -sourcepath src src/Main.java
 ```
+
+Run on macOS or Linux:
 
 ```bash
 java --enable-native-access=ALL-UNNAMED -cp "out:lib/*" Main
+```
+
+Run on Windows:
+
+```bat
+java --enable-native-access=ALL-UNNAMED -cp "out;lib/*" Main
 ```
 
 The application creates `equipment.db` in the project folder on first run. Delete that file to return to the sample data.
