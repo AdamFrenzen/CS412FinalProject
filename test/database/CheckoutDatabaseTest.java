@@ -120,14 +120,14 @@ class CheckoutDatabaseTest {
     @Test
     void customerListsShowNewestFirst() throws InvalidOperationException {
         equipment.add(ADMIN, "Laptop", "MacBook Pro 14 inch");
+        checkouts.checkOut(john, equipment.getAvailable().getLast().equipmentId());
         checkouts.checkOut(john, cameraId);
-        checkouts.checkOut(john, equipment.getAvailable().getFirst().equipmentId());
-        assertEquals(List.of("Laptop", "Camera"), equipmentNames(checkouts.getCheckedOut(john)));
+        assertEquals(List.of("Camera", "Laptop"), equipmentNames(checkouts.getCheckedOut(john)));
 
         for (Checkout checkout : checkouts.getCheckedOut(john)) {
             checkouts.returnEquipment(john, checkout.checkoutId());
         }
-        assertEquals(List.of("Laptop", "Camera"), equipmentNames(checkouts.getHistory(john)));
+        assertEquals(List.of("Camera", "Laptop"), equipmentNames(checkouts.getHistory(john)));
     }
 
     @Test
