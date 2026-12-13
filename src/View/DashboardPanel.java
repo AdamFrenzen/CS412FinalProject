@@ -26,13 +26,12 @@ public class DashboardPanel extends JFrame {
         };
         equipmentTable = new JTable(dataModel);
         JScrollPane scrollpane = new JScrollPane(equipmentTable);
-
         JPanel buttons = new JPanel();
         buttons.add(logoutButton);
 
         add(buttons, BorderLayout.NORTH);
 //        add(equipmentTable, BorderLayout.NORTH);
-        add(equipmentTable, BorderLayout.CENTER);
+        add(scrollpane, BorderLayout.CENTER);
 //        add(new JScrollPane(output), BorderLayout.CENTER);
 
         pack();

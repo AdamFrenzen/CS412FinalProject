@@ -40,6 +40,20 @@ public class Database {
                 )
                 """;
 
+        String createEquipment = """
+                CREATE TABLE IF NOT EXISTS equipment (
+                    equipment_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL
+                ) 
+                """;
+
+        String createEquipmentCheckout = """
+                CREATE TABLE IF NOT EXISTS equipment_checkout (
+                    equipment_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    name TEXT NOT NULL
+                ) 
+                """;
+
         try {
             Statement statement = connection.createStatement();
             statement.execute(createUser);
