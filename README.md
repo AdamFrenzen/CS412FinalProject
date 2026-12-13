@@ -32,12 +32,10 @@ The Sign Up button on the login window creates more customer accounts.
 
 ## Requirements
 
-- Java 26
-- Three jars in `~/Downloads`:
-  - `sqlite-jdbc-3.54.1.0.jar`
-  - `spring-security-crypto-6.5.3.jar`
-  - `spring-jcl-6.2.11.jar`
-- JUnit 5.14.0 for the tests, in the local Maven repository (`~/.m2`)
+Java 26. Every library is included in the `lib` folder, so nothing else needs to be installed.
+
+- `lib`: the SQLite driver and the BCrypt library (`sqlite-jdbc`, `spring-security-crypto`, `spring-jcl`)
+- `lib/junit`: JUnit 5.14.0, for the tests
 
 ## Run
 
@@ -46,11 +44,11 @@ The Sign Up button on the login window creates more customer accounts.
 **Command line**, from the project folder:
 
 ```bash
-javac -cp "$HOME/Downloads/*" -d out $(find src -name '*.java')
+javac -cp "lib/*" -d out $(find src -name '*.java')
 ```
 
 ```bash
-java --enable-native-access=ALL-UNNAMED -cp "out:$HOME/Downloads/*" Main
+java --enable-native-access=ALL-UNNAMED -cp "out:lib/*" Main
 ```
 
 The application creates `equipment.db` in the project folder on first run. Delete that file to return to the sample data.
