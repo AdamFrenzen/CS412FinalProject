@@ -10,6 +10,7 @@ public class ActivityPanel extends TabPanel<Checkout> {
         super(List.of(
                 new Column<>("Borrower", Checkout::borrowerUsername),
                 new Column<>("Equipment", Checkout::equipmentName),
+                new Column<>("Description", Checkout::equipmentDescription),
                 new Column<>("Checked Out", Checkout::checkoutDate),
                 new Column<>("Due", Checkout::dueDate),
                 new Column<>("Returned", Checkout::returnDate)));

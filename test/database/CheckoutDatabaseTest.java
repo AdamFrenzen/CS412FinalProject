@@ -46,7 +46,9 @@ class CheckoutDatabaseTest {
         Checkout checkout = johnsLatestCheckout();
 
         LocalDate today = LocalDate.now();
-        assertEquals(new Checkout(checkout.checkoutId(), "john", "Camera", today, today.plusDays(14), null), checkout);
+        assertEquals(
+                new Checkout(checkout.checkoutId(), "john", "Camera", "Canon EOS R6", today, today.plusDays(14), null),
+                checkout);
     }
 
     @Test
