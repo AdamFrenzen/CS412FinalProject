@@ -11,7 +11,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EquipmentDatabaseTest {
     private static final User ADMIN = new User(1, "admin", Role.ADMIN, "Administrator", "admin@example.edu");
@@ -36,38 +35,50 @@ class EquipmentDatabaseTest {
     }
 
     @Test
-    void equipmentIsListedByName() {
+    void equipmentIsListedInNameOrderIgnoringCase() {
+        equipment.add(ADMIN, "tripod", "Carbon fiber");
+        equipment.add(ADMIN, "Camera", "Canon EOS R6");
+
+        assertEquals(List.of("Camera", "tripod"), names());
+    }
+
+    @Test
+    void updateChangesOnlyTheGivenEquipment() {
+        equipment.add(ADMIN, "Camera", "Canon EOS R6");
         equipment.add(ADMIN, "Tripod", "Carbon fiber");
-        equipment.add(ADMIN, "Camera", "Canon EOS R6");
+        int cameraId = equipment.getAll(ADMIN).getFirst().equipmentId();
 
-        assertEquals(List.of("Camera", "Tripod"), equipment.getAll(ADMIN).stream().map(Equipment::name).toList());
+        equipment.update(ADMIN, cameraId, "Video Camera", "Sony FX30");
+
+        assertEquals(new Equipment(cameraId, "Video Camera", "Sony FX30"), equipment.getAll(ADMIN).getLast());
+        assertEquals(List.of("Tripod", "Video Camera"), names());
     }
 
     @Test
-    void updateChangesNameAndDescription() {
+    void removeHidesOnlyTheGivenEquipment() {
         equipment.add(ADMIN, "Camera", "Canon EOS R6");
-        int id = equipment.getAll(ADMIN).getFirst().equipmentId();
+        equipment.add(ADMIN, "Tripod", "Carbon fiber");
+        int cameraId = equipment.getAll(ADMIN).getFirst().equipmentId();
 
-        equipment.update(ADMIN, id, "Video Camera", "Sony FX30");
+        equipment.remove(ADMIN, cameraId);
 
-        assertEquals(List.of(new Equipment(id, "Video Camera", "Sony FX30")), equipment.getAll(ADMIN));
+        assertEquals(List.of("Tripod"), names());
     }
 
     @Test
-    void removedEquipmentIsNotListed() {
+    void customerCannotReadOrChangeEquipment() {
         equipment.add(ADMIN, "Camera", "Canon EOS R6");
-        int id = equipment.getAll(ADMIN).getFirst().equipmentId();
+        List<Equipment> before = equipment.getAll(ADMIN);
+        int cameraId = before.getFirst().equipmentId();
 
-        equipment.remove(ADMIN, id);
-
-        assertTrue(equipment.getAll(ADMIN).isEmpty());
-    }
-
-    @Test
-    void customerCannotUseAdminMethods() {
         assertThrows(SecurityException.class, () -> equipment.getAll(CUSTOMER));
-        assertThrows(SecurityException.class, () -> equipment.add(CUSTOMER, "Camera", "Canon EOS R6"));
-        assertThrows(SecurityException.class, () -> equipment.update(CUSTOMER, 1, "Camera", "Canon EOS R6"));
-        assertThrows(SecurityException.class, () -> equipment.remove(CUSTOMER, 1));
+        assertThrows(SecurityException.class, () -> equipment.add(CUSTOMER, "Tripod", "Carbon fiber"));
+        assertThrows(SecurityException.class, () -> equipment.update(CUSTOMER, cameraId, "Stolen", "Stolen"));
+        assertThrows(SecurityException.class, () -> equipment.remove(CUSTOMER, cameraId));
+        assertEquals(before, equipment.getAll(ADMIN));
+    }
+
+    private List<String> names() {
+        return equipment.getAll(ADMIN).stream().map(Equipment::name).toList();
     }
 }

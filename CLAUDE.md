@@ -45,7 +45,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 ## Style rules
 
 - One responsibility per class and per method. If a method needs a comment to explain a section, split it.
-- Views hold no logic. They expose getters, setters, and `addXListener(ActionListener)` methods (`addLoginListener`).
+- Views hold no logic. They expose getters, setters, and `addXListener` methods (`addLoginListener(ActionListener)`, `addSelectionListener(ListSelectionListener)`).
 - Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
 - No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
 - Every database method except `authenticate`, `addUser`, and `addDefaultAdmin` takes the logged-in `User`.
