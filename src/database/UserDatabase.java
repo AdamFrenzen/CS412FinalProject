@@ -7,38 +7,34 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 public class UserDatabase {
     // BCrypt refuses to hash anything longer.
     private static final int MAX_PASSWORD_BYTES = 72;
 
-    private final Connection connection;
+    private record Login(User user, String passwordHash) {}
+
+    private final SqlRunner sql;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     public UserDatabase(Connection connection) {
-        this.connection = connection;
+        sql = new SqlRunner(connection);
     }
 
     public Optional<User> authenticate(String username, String password) {
-        String sql = """
+        List<Login> logins = sql.query("""
                 SELECT user_id, username, password_hash, role, name, email
                 FROM users
                 WHERE username = ?
-                """;
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, username);
-            ResultSet row = statement.executeQuery();
-            if (row.next() && encoder.matches(password, row.getString("password_hash"))) {
-                return Optional.of(toUser(row));
-            }
-            return Optional.empty();
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not authenticate user", e);
-        }
+                """, this::toLogin, username);
+        return logins.stream()
+                .filter(login -> encoder.matches(password, login.passwordHash()))
+                .map(Login::user)
+                .findFirst();
     }
 
     public void addUser(String username, String password, String name, String email) throws InvalidOperationException {
@@ -55,20 +51,14 @@ public class UserDatabase {
     }
 
     private boolean insert(String username, String password, Role role, String name, String email) {
-        String sql = """
+        return sql.update("""
                 INSERT OR IGNORE INTO users (username, password_hash, role, name, email)
                 VALUES (?, ?, ?, ?, ?)
-                """;
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, username);
-            statement.setString(2, encoder.encode(password));
-            statement.setString(3, role.name());
-            statement.setString(4, name);
-            statement.setString(5, email);
-            return statement.executeUpdate() == 1;
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not add user", e);
-        }
+                """, username, encoder.encode(password), role.name(), name, email) == 1;
+    }
+
+    private Login toLogin(ResultSet row) throws SQLException {
+        return new Login(toUser(row), row.getString("password_hash"));
     }
 
     private User toUser(ResultSet row) throws SQLException {

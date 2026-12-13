@@ -1,8 +1,6 @@
 package database;
 
 import java.sql.Connection;
-import java.sql.SQLException;
-import java.sql.Statement;
 
 public class Schema {
     private static final String USERS = """
@@ -17,10 +15,6 @@ public class Schema {
             """;
 
     public static void create(Connection connection) {
-        try (Statement statement = connection.createStatement()) {
-            statement.execute(USERS);
-        } catch (SQLException e) {
-            throw new RuntimeException("Could not create schema", e);
-        }
+        new SqlRunner(connection).update(USERS);
     }
 }
