@@ -46,7 +46,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 
 - One responsibility per class and per method. If a method needs a comment to explain a section, split it.
 - Views hold no logic. They expose getters, setters, and `addXListener` methods (`addLoginListener(ActionListener)`, `addSelectionListener(ListSelectionListener)`).
-- Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
+- Controllers register each listener as a one-statement lambda or method reference: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
 - No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
 - Admin-only database methods take the logged-in `User` and start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods take the `User` and filter by its id, never by an id parameter. `getAvailable` is open to every role and takes no user.
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
