@@ -1,5 +1,6 @@
 import controller.LoginController;
 import database.DatabaseConnection;
+import database.EquipmentDatabase;
 import database.Schema;
 import database.UserDatabase;
 import view.LoginView;
@@ -13,6 +14,7 @@ public class Main {
         Schema.create(connection);
         UserDatabase users = new UserDatabase(connection);
         users.addDefaultAdmin();
-        SwingUtilities.invokeLater(() -> new LoginController(new LoginView(), users));
+        EquipmentDatabase equipment = new EquipmentDatabase(connection);
+        SwingUtilities.invokeLater(() -> new LoginController(new LoginView(), users, equipment));
     }
 }

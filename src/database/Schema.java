@@ -14,7 +14,18 @@ public class Schema {
             )
             """;
 
+    private static final String EQUIPMENT = """
+            CREATE TABLE IF NOT EXISTS equipment (
+                equipment_id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
+                description TEXT NOT NULL,
+                removed INTEGER NOT NULL DEFAULT 0
+            )
+            """;
+
     public static void create(Connection connection) {
-        new SqlRunner(connection).update(USERS);
+        SqlRunner sql = new SqlRunner(connection);
+        sql.update(USERS);
+        sql.update(EQUIPMENT);
     }
 }

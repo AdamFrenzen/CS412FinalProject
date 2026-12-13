@@ -37,8 +37,8 @@ Rules:
 Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`. Tests are in `test/`.
 
 - `model`: `User`, `Equipment`, `Checkout`. Records. No SQL, no Swing. `Checkout` carries `borrowerUsername` and `equipmentName` for display. Also `InvalidOperationException`.
-- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables.
-- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers.
+- `database`: `DatabaseConnection`, `Schema`, and `UserDatabase`, `EquipmentDatabase`, `CheckoutDatabase`. Each of the three owns all writes to one table. Reads may join other tables. `SqlRunner` (package-private) prepares, runs, and closes every statement.
+- `view`: `LoginView`, `SignUpView` (a dialog over the login frame), and `HomeView` (a frame with tabs and a logout button). One panel per tab: `EquipmentPanel`, `BorrowersPanel`, `ActivityPanel` for admins, and `AvailablePanel`, `HistoryPanel` for customers. `RecordTable` is the table that every panel uses: it shows a list of records and returns the selected one.
 - `controller`: one controller per view or panel, with the same name stem (`EquipmentPanel` and `EquipmentController`). `HomeController` picks the tabs for the user's role and handles logout.
 - `Main` opens the connection, runs `Schema`, creates the three database objects, adds the default admin, and starts `LoginController`.
 
@@ -53,9 +53,10 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
 - `authenticate` returns an empty `Optional` on a wrong username or password.
 - Checkout and return are each one conditional statement (`INSERT ... WHERE NOT EXISTS`, `UPDATE ... WHERE return_date IS NULL AND user_id = ?`), so no check can race the write. They throw when no row changes.
-- Unchecked exceptions are for bugs only. Wrap `SQLException` in `RuntimeException` with a short message.
-- SQL goes in text blocks. Every parameter goes through `PreparedStatement`. Use try-with-resources for statements.
-- Each database class maps a `ResultSet` row to its model in exactly one private method.
+- Unchecked exceptions are for bugs only. `SqlRunner` wraps `SQLException` in `RuntimeException`.
+- Database classes run all SQL through `SqlRunner`: `sql.update(text, parameters...)` and `sql.query(text, mapper, parameters...)`. SQL goes in text blocks. Every value is a parameter, never concatenated.
+- Each database class maps a `ResultSet` row to its model in exactly one private method (`toEquipment`).
+- Buttons that act on a selected row are disabled while no row is selected.
 - Models are records. Dates are `java.time.LocalDate`, stored as ISO text.
 - No `System.out`, no commented-out code, no TODOs, no unused imports, fields, or methods.
 - No feature that this file does not name.
