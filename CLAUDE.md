@@ -74,7 +74,7 @@ javac -cp "lib/*" -d out $(find src -name '*.java')
 java --enable-native-access=ALL-UNNAMED -cp "out:lib/*" Main
 ```
 
-Tests are JUnit 5 and cover the three database classes. Each test opens its own `jdbc:sqlite::memory:` connection, so tests never touch the real file.
+Tests are JUnit 5 and cover the three database classes. Each test opens its own `jdbc:sqlite::memory:` connection, so tests never touch the real file. The one exception is `PersistenceTest`, which reopens a database file in a temporary folder.
 
 ## Workflow
 
