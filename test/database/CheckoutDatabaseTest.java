@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,7 +46,7 @@ class CheckoutDatabaseTest {
         Checkout checkout = johnsLatestCheckout();
 
         LocalDate today = LocalDate.now();
-        assertEquals(new Checkout(checkout.checkoutId(), "Camera", today, today.plusDays(14), null), checkout);
+        assertEquals(new Checkout(checkout.checkoutId(), "john", "Camera", today, today.plusDays(14), null), checkout);
     }
 
     @Test
@@ -120,6 +121,20 @@ class CheckoutDatabaseTest {
         equipment.remove(ADMIN, cameraId);
 
         assertEquals("Camera", johnsLatestCheckout().equipmentName());
+    }
+
+    @Test
+    void adminSeesEveryCheckoutWithItsBorrower() throws InvalidOperationException {
+        checkouts.checkOut(john, cameraId);
+        checkouts.returnEquipment(john, johnsLatestCheckout().checkoutId());
+        checkouts.checkOut(sarah, cameraId);
+
+        assertEquals(List.of("sarah", "john"), checkouts.getAll(ADMIN).stream().map(Checkout::borrowerUsername).toList());
+    }
+
+    @Test
+    void customerCannotSeeEveryCheckout() {
+        assertThrows(SecurityException.class, () -> checkouts.getAll(john));
     }
 
     private Checkout johnsLatestCheckout() {

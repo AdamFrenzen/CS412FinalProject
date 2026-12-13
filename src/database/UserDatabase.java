@@ -33,6 +33,16 @@ public class UserDatabase {
                 .findFirst();
     }
 
+    public List<User> getBorrowers(User user) {
+        user.requireAdmin();
+        return sql.query("""
+                SELECT user_id, username, role, name, email
+                FROM users
+                WHERE role = 'CUSTOMER'
+                ORDER BY username
+                """, this::toUser);
+    }
+
     public void addUser(String username, String password, String name, String email) throws InvalidOperationException {
         if (!insert(username, password, Role.CUSTOMER, name, email)) {
             throw new InvalidOperationException("That username is taken.");
