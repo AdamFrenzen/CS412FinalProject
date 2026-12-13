@@ -64,17 +64,17 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 
 ## Build, run, and test
 
-The three library jars are in `~/Downloads` (sqlite-jdbc, spring-security-crypto, spring-jcl). IntelliJ reads them from `FinalProject.iml`.
+Every library jar is in the repository. `lib` holds the three that the app needs (sqlite-jdbc, spring-security-crypto, spring-jcl), and `lib/junit` holds JUnit 5.14.0. `FinalProject.iml` points IntelliJ at both folders.
 
 ```bash
-javac -cp "$HOME/Downloads/*" -d out $(find src -name '*.java')
+javac -cp "lib/*" -d out $(find src -name '*.java')
 ```
 
 ```bash
-java --enable-native-access=ALL-UNNAMED -cp "out:$HOME/Downloads/*" Main
+java --enable-native-access=ALL-UNNAMED -cp "out:lib/*" Main
 ```
 
-Tests are JUnit 5 (version 5.14.0, as in the WaterBill project) and cover the three database classes. Each test opens its own `jdbc:sqlite::memory:` connection, so tests never touch the real file.
+Tests are JUnit 5 and cover the three database classes. Each test opens its own `jdbc:sqlite::memory:` connection, so tests never touch the real file.
 
 ## Workflow
 
