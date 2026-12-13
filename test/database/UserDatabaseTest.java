@@ -55,13 +55,13 @@ class UserDatabaseTest {
     }
 
     @Test
-    void passwordOver72CharactersIsRejected() {
+    void passwordOf73BytesIsRejected() {
         assertThrows(InvalidOperationException.class,
-                () -> users.addUser("john", "x".repeat(73), "John Smith", "john@example.edu"));
+                () -> users.addUser("john", "é".repeat(36) + "x", "John Smith", "john@example.edu"));
     }
 
     @Test
-    void passwordOf72CharactersIsAccepted() throws InvalidOperationException {
+    void passwordOf72BytesIsAccepted() throws InvalidOperationException {
         users.addUser("john", "x".repeat(72), "John Smith", "john@example.edu");
 
         assertTrue(users.authenticate("john", "x".repeat(72)).isPresent());
