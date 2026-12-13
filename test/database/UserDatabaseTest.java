@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Connection;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,6 +50,22 @@ class UserDatabaseTest {
 
         assertThrows(InvalidOperationException.class,
                 () -> users.addUser("john", "other", "John Jones", "jones@example.edu"));
+    }
+
+    @Test
+    void borrowersAreTheCustomers() {
+        users.addDefaultUsers();
+        User admin = users.authenticate("admin", "admin").orElseThrow();
+
+        assertEquals(List.of("customer", "customer2"), users.getBorrowers(admin).stream().map(User::username).toList());
+    }
+
+    @Test
+    void customerCannotListBorrowers() {
+        users.addDefaultUsers();
+        User customer = users.authenticate("customer", "customer").orElseThrow();
+
+        assertThrows(SecurityException.class, () -> users.getBorrowers(customer));
     }
 
     @Test

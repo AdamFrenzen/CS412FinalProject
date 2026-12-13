@@ -13,20 +13,26 @@ import java.util.List;
 public class CheckoutDatabase {
     private static final int LOAN_DAYS = 14;
 
+    private static final String CHECKOUTS = """
+            SELECT checkout_id, username, equipment.name AS equipment_name, checkout_date, due_date, return_date
+            FROM checkout
+            JOIN users USING (user_id)
+            JOIN equipment USING (equipment_id)
+            """;
+
     private final SqlRunner sql;
 
     public CheckoutDatabase(Connection connection) {
         sql = new SqlRunner(connection);
     }
 
+    public List<Checkout> getAll(User user) {
+        user.requireAdmin();
+        return sql.query(CHECKOUTS + "ORDER BY checkout_id DESC", this::toCheckout);
+    }
+
     public List<Checkout> getHistory(User user) {
-        return sql.query("""
-                SELECT checkout_id, name, checkout_date, due_date, return_date
-                FROM checkout
-                JOIN equipment USING (equipment_id)
-                WHERE user_id = ?
-                ORDER BY checkout_id DESC
-                """, this::toCheckout, user.userId());
+        return sql.query(CHECKOUTS + "WHERE user_id = ? ORDER BY checkout_id DESC", this::toCheckout, user.userId());
     }
 
     public void checkOut(User user, int equipmentId) throws InvalidOperationException {
@@ -56,7 +62,8 @@ public class CheckoutDatabase {
     private Checkout toCheckout(ResultSet row) throws SQLException {
         return new Checkout(
                 row.getInt("checkout_id"),
-                row.getString("name"),
+                row.getString("username"),
+                row.getString("equipment_name"),
                 row.getObject("checkout_date", LocalDate.class),
                 row.getObject("due_date", LocalDate.class),
                 row.getObject("return_date", LocalDate.class));

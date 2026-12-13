@@ -3,7 +3,9 @@ package controller;
 import database.Databases;
 import model.User;
 import model.User.Role;
+import view.ActivityPanel;
 import view.AvailablePanel;
+import view.BorrowersPanel;
 import view.EquipmentPanel;
 import view.HistoryPanel;
 import view.HomeView;
@@ -31,6 +33,14 @@ public class HomeController {
         EquipmentPanel equipmentPanel = new EquipmentPanel();
         new EquipmentController(equipmentPanel, databases.equipment(), user);
         view.addTab("Equipment", equipmentPanel);
+
+        BorrowersPanel borrowersPanel = new BorrowersPanel();
+        new BorrowersController(borrowersPanel, databases.users(), user);
+        view.addTab("Borrowers", borrowersPanel);
+
+        ActivityPanel activityPanel = new ActivityPanel();
+        new ActivityController(activityPanel, databases.checkouts(), user);
+        view.addTab("Checkout Activity", activityPanel);
     }
 
     private void addCustomerTabs() {
