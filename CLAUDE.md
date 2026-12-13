@@ -48,7 +48,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 - Views hold no logic. They expose getters, setters, and `addXListener(ActionListener)` methods (`addLoginListener`).
 - Controllers register each listener as a lambda that calls one private method: `view.addLoginListener(e -> login())`. They validate input and show every message with `JOptionPane`.
 - No static state. Each database class takes the `Connection` in its constructor, and each controller takes the database objects it needs in its constructor.
-- Every database method except `authenticate` and `addUser` takes the logged-in `User`.
+- Every database method except `authenticate`, `addUser`, and `addDefaultAdmin` takes the logged-in `User`.
 - Admin-only database methods start with `user.requireAdmin()`, which throws `SecurityException`. Customer methods filter by that `User`'s id, never by an id parameter.
 - A write that a rule blocks throws `InvalidOperationException`, a checked exception whose message says which rule (equipment unavailable, username taken). The controller shows that message.
 - `authenticate` returns an empty `Optional` on a wrong username or password.

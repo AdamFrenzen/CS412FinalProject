@@ -52,6 +52,12 @@ class UserDatabaseTest {
     }
 
     @Test
+    void passwordOverBcryptLimitIsRejected() {
+        assertThrows(InvalidOperationException.class,
+                () -> users.addUser("john", "x".repeat(73), "John Smith", "john@example.edu"));
+    }
+
+    @Test
     void defaultAdminCanLogInAsAdmin() {
         users.addDefaultAdmin();
 
@@ -59,7 +65,7 @@ class UserDatabaseTest {
     }
 
     @Test
-    void defaultAdminIsAddedOnlyOnce() {
+    void addingDefaultAdminTwiceDoesNotFail() {
         users.addDefaultAdmin();
         users.addDefaultAdmin();
 

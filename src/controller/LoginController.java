@@ -16,7 +16,7 @@ public class LoginController {
         this.view = view;
         this.users = users;
         view.addLoginListener(e -> login());
-        view.addSignUpListener(e -> signUp());
+        view.addSignUpListener(e -> showSignUp());
         view.setVisible(true);
     }
 
@@ -26,7 +26,7 @@ public class LoginController {
                 () -> JOptionPane.showMessageDialog(view, "Wrong username or password."));
     }
 
-    private void signUp() {
+    private void showSignUp() {
         new SignUpController(new SignUpView(view), users);
     }
 
