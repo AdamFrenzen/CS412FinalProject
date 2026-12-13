@@ -64,7 +64,7 @@ Source is in `src/`, in four lowercase packages. `Main` is at the root of `src/`
 
 ## Build, run, and test
 
-Every library jar is in the repository. `lib` holds the three that the app needs (sqlite-jdbc, spring-security-crypto, spring-jcl), and `lib/junit` holds JUnit 5.14.0. `FinalProject.iml` points IntelliJ at both folders.
+Every library jar is in the repository. `lib` holds the three that the app needs (sqlite-jdbc, spring-security-crypto, spring-jcl), and `lib/junit` holds JUnit 5.14.0. `Equipment-Checkout.iml` points IntelliJ at both folders.
 
 ```bash
 javac -cp "lib/*" -d out $(find src -name '*.java')
