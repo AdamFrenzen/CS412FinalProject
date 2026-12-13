@@ -55,6 +55,8 @@ java -cp "out:$HOME/Downloads/*" Main
 
 ## Workflow
 
-- Build in small slices. Show each slice for review before the next one.
-- Do not commit unless asked. One commit per approved slice, in the style of the existing log ("Add simple user sign up").
+- Build in small slices. Each slice gets its own branch off `master` and its own pull request.
+- A reviewer agent that has not seen the author's reasoning checks each pull request diff against this file. Fix confirmed findings before the user reads the result.
+- Only the user merges. Never merge, and never push to `master`.
+- Commit messages follow the existing log ("Add simple user sign up").
 - Slices: (1) schema, models, login fixes. (2) admin equipment CRUD. (3) customer checkout, return, history. (4) admin borrowers and activity. (5) JUnit 5 tests and a cleanup pass.
